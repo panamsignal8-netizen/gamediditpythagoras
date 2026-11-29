@@ -31,7 +31,7 @@
           <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
             ${adaLama ? ubin('presentasi_kelas', '🖼️', 'Presentasi Kelas', 'Tambah foto, video, atau slide, lalu tayangkan bersama di kelas.', 'linear-gradient(135deg,#c98b4d,#8f5a28)') : ''}
             ${ubin('lkpd_detektif', '🔍', 'LKPD Detektif', 'Kerja kelompok dengan kartu fisik, nilai langsung, dan presentasi otomatis.', 'linear-gradient(135deg,#9b6be0,#6d3fc0)', 'BARU')}
-            ${proyek ? ubin('proyek', '📁', 'LKPD Proyek', 'Lembar kerja proyek.', 'linear-gradient(135deg,#43b040,#1fa588)') : ''}
+            ${proyek ? ubin(proyek, '📁', 'LKPD Proyek', 'Lembar kerja proyek.', 'linear-gradient(135deg,#43b040,#1fa588)') : ''}
           </div>
           <a href="${PDF}" download="Kartu-Detektif-Pythagoras.pdf" style="display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 14px;border:3px dashed #3b2314;border-radius:12px;background:#fff0c4;color:#3b2314;text-decoration:none;font:800 14px Nunito,sans-serif">
             <span style="font-size:26px">📥</span><span>Media Kartu Detektif (PDF)<br><small style="font-weight:600;color:#475569">Unduh dan cetak kartu fisik untuk LKPD Detektif</small></span></a>
