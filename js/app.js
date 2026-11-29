@@ -598,7 +598,9 @@
   PP.screens.menu = function () {
     // [rute, judul, deskripsi, gambar, kelas warna, glyph (tanpa bingkai)]
     const cards = [
+      ['planning', 'Planning Pembelajaran', 'Panduan dan checklist guru.', 'planning', 'c11'],
       ['pendahuluan', 'Kegiatan Pendahuluan', 'Doa, kesepakatan, lagu, absen.', 'pendahuluan', 'c12'],
+      ['absen', 'Absen Kehadiran', 'Catat kehadiran siswa.', 'absen', 'c10'],
       ['tujuan', 'Tujuan Pembelajaran', 'Apa yang akan kamu kuasai.', 'tujuan', 'c1'],
       ['peta', 'Peta Petualangan', 'Enam pos misi menuju FINISH.', 'peta', 'c2'],
       ['materi_hub', 'Materi Pembelajaran', 'Konsep, contoh, dan penerapan.', 'materi', 'c3'],
@@ -609,8 +611,6 @@
       ['kuis', 'Kuis Interaktif', '15 soal dengan pembahasan.', 'kuis', 'c7'],
       ['refleksi', 'Refleksi', 'Ceritakan apa yang kamu pelajari.', 'refleksi', 'c8'],
       ['nilai', 'Program Penilaian', 'Skor, bintang, dan laporan.', 'nilai', 'c9'],
-      ['absen', 'Absen Kehadiran', 'Catat kehadiran siswa.', 'absen', 'c10'],
-      ['planning', 'Planning Pembelajaran', 'Panduan dan checklist guru.', 'planning', 'c11'],
       ['lkpd', 'LKPD Proyek', 'Proyek kelompok & presentasi.', 'm_lkpd', 'c15'],
       ['integrasi', 'Integrasi Platform', 'Canva, AI Studio, Zeepquiz, Wordwall.', 'm_integrasi', 'c16'],
       ['offline', 'Mode Offline', 'Pasang & mainkan tanpa internet.', 'm_offline', 'c17'],
