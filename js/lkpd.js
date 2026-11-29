@@ -13,6 +13,10 @@
   const L = PP.LKPD;
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const C = () => window.PPCloud, S = () => window.PPStore, GU = () => window.PPGuru;
+  /* Guru = sesi PIN aktif ATAU karakter guru dipilih (dengan/tanpa PIN). Panel Guru selalu tampil untuk keduanya. */
+  const guruAv = () => { try { return !!(window.PP && ((PP.AV_GURU && S() && S().data && PP.AV_GURU[S().data.avatar]) || (PP.ctx && PP.ctx.isGuru))); } catch (e) { return false; } };
+  const isGuruNow = () => { try { return GU().isGuru() || guruAv(); } catch (e) { return false; } };
+  const bukaGuru = cb => { try { if (!GU().isGuru() && guruAv() && GU().grant) GU().grant(); } catch (e) { } GU().require(cb); };
   const sfx = n => { try { PPAudio.sfx(n); } catch (e) { } };
   const ic = (n, a, s) => PP.lkpdIcon(n, a, s);
   const toast = (m, i) => PP.ui.toast(m, i);
@@ -183,7 +187,7 @@
     function applyAlat() {
       try {
         const lv = (view === 'lkpd' || view === 'hist') && g && g.lv && !teacher ? g.lv : (myG ? myG.lv : null);
-        const off = !!(lv && !teacher && !GU().isGuru() && (view === 'lkpd' || view === 'hist') && +P['k' + lv.toUpperCase()] === 0);
+        const off = !!(lv && !teacher && !isGuruNow() && (view === 'lkpd' || view === 'hist') && +P['k' + lv.toUpperCase()] === 0);
         window.JBAlat && JBAlat.setKalk && JBAlat.setKalk(!off);
       } catch (e) { }
     }
@@ -209,7 +213,7 @@
     /* ======================= BERANDA ======================= */
     const lockedLv = k => !!(myG && !teacher && myG.lv !== k);               // siswa berkelompok tidak boleh membuka level lain
     function vHome() {
-      const el = effLevel(), isG = GU().isGuru();
+      const el = effLevel(), isG = isGuruNow();
       const card = k => {
         const d = L.LV[k], mine = !!myG && myG.lv === k, lock = lockedLv(k);
         const st = lock ? '🔒 Bukan kelompokmu' : mine ? 'Kelompokmu' : (el === k ? 'Levelmu · lihat naskah' : 'Lihat naskah');
@@ -242,8 +246,8 @@
       return {
         html, bind() {
           $('#lkBack').onclick = () => PP.go('menu'); $('#lkQr').onclick = qrModal;
-          const gb = $('#lkGuru'); if (gb) gb.onclick = () => GU().require(() => { view = 'guru'; draw(); });
-          $('#lkSec').onclick = () => { secret++; clearTimeout(secretT); secretT = setTimeout(() => { secret = 0; }, 3000); if (secret >= 5) { secret = 0; GU().require(() => { view = 'guru'; draw(); }); } };
+          const gb = $('#lkGuru'); if (gb) gb.onclick = () => bukaGuru(() => { view = 'guru'; draw(); });
+          $('#lkSec').onclick = () => { secret++; clearTimeout(secretT); secretT = setTimeout(() => { secret = 0; }, 3000); if (secret >= 5) { secret = 0; bukaGuru(() => { view = 'guru'; draw(); }); } };
           $$('[data-lv]').forEach(b => b.onclick = () => cardOpen(b.dataset.lv));
           $('#lkDiag').onclick = () => { if (diag) return diagResult(); startDiag(); };
           const ck = $('#lkChk'); if (ck) ck.onclick = async () => { toast('Memeriksa kelompok…'); await loadBase(); if (diag && !myG && P.au) await autoPlace(); await loadBase(); draw(); if (!myG) toast('Belum ada kelompok untukmu. Guru akan membentuknya.'); };
@@ -804,7 +808,7 @@
     /* ======================= tautan QR ======================= */
     async function openByArg(a) {
       let [room, id] = String(a).split('.'); if (!id) { id = room; room = ''; } if (!id) return false;
-      if (id === 'guru') { GU().require(() => { view = 'guru'; draw(); }); return true; }
+      if (id === 'guru') { bukaGuru(() => { view = 'guru'; draw(); }); return true; }
       if (room && room !== C().room()) { toast(`QR dari ruangan ${room}; kamu berada di ruangan ${C().room()}.`, 'x'); return false; }
       if (/^lv_[abc]$/.test(id)) { const k = id.slice(3); if (lockedLv(k)) { toast('Level itu bukan kelompokmu.', 'x'); return false; } if (myG && myG.lv === k) openMine(); else openLkpd(k, true); return true; }
       const x = await C().get(K.grp(id)); if (!validG(x)) { toast('Kelompok pada QR tidak ditemukan.', 'x'); return false; }
