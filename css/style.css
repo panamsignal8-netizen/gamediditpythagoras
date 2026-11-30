@@ -1939,3 +1939,23 @@ img[src*="nusa_"] { image-rendering: pixelated; }
 .pgt-sec { font-size: .95rem; font-weight: 800; color: #3b2412; margin: 0 0 10px; }
 .pgt-ok { background: #d4f5d4; color: #1a6b2a; border-radius: 8px; padding: 10px 14px; font-weight: 700; text-align: center; }
 .pgt-watermark { text-align: center; font-size: .7rem; color: rgba(80,50,10,.35); margin-top: 20px; }
+
+/* ===== Puzzle: bisa digulir di layar sentuh / IFP ===== */
+.pz-svg { touch-action: pan-y; }              /* area kosong papan boleh dipakai menggulir halaman */
+.pz-piece, .pz-piece * { touch-action: none; } /* potongan puzzle tetap bisa diseret */
+.exh { position: relative; }
+.exh-body { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scroll-behavior: smooth; padding-right: 4px; }
+.exh-more { position: absolute; right: 18px; bottom: 14px; z-index: 6; border: 3px solid #3b2314; border-radius: 999px; padding: 8px 16px; font: 800 .9rem Nunito, sans-serif; color: #3b2314; background: linear-gradient(#ffe38a, #f5b83d); box-shadow: 0 4px 0 #3b2314, 0 8px 16px rgba(0,0,0,.25); cursor: pointer; animation: exhBob 1.2s ease-in-out infinite; }
+.exh-more[hidden] { display: none; }
+.exh-more:active { transform: translateY(3px); box-shadow: 0 1px 0 #3b2314; }
+@keyframes exhBob { 50% { transform: translateY(-4px); } }
+/* Peringatan puzzle belum selesai */
+.pz-warn { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; border: 3px solid #c2410c; border-radius: 12px; background: #fff1d6; color: #7c2d12; font-weight: 800; font-size: .88rem; line-height: 1.35; }
+.pz-warn b { color: #b91c1c; }
+.pz-warn .pz-wi { font-size: 1.3rem; animation: pzBlink 1.1s ease-in-out infinite; }
+.pz-warn button { margin-left: auto; border: 2px solid #7c2d12; border-radius: 999px; background: #fff; color: #7c2d12; font: 800 .8rem Nunito, sans-serif; padding: 4px 12px; cursor: pointer; }
+.pz-warn.ok { border-color: #2c7a2c; background: #d7f5cd; color: #14532d; }
+.pz-warn.ok .pz-wi { animation: none; }
+@keyframes pzBlink { 50% { transform: scale(1.25); } }
+.pz-steps span.now { animation: pzBlink 1s ease-in-out 3; }
+@media (prefers-reduced-motion: reduce) { .exh-more, .pz-warn .pz-wi { animation: none; } }
