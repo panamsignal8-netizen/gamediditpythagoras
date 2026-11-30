@@ -618,7 +618,9 @@
       ['presentasi', 'Presentasi Kelas', 'Upload foto, video, dan dokumen.', 'lomba', 'c20'],
       ['pengaturan', 'Pengaturan Akun', 'Ubah nama, kata sandi, kode guru.', 'pengaturan', 'c19']
     ];
-    const visibleCards = cards;
+    /* Kartu yang disembunyikan dari menu utama (kodenya tetap ada; masih bisa dibuka lewat Presentasi Kelas). Hapus 'lkpd' dari daftar ini untuk menampilkannya lagi. */
+    const HIDDEN_CARDS = ['lkpd'];
+    const visibleCards = cards.filter(c => !HIDDEN_CARDS.includes(c[0]));
     const next = S.nextMission(), n = S.doneCount();
     const msg = n === 0 ? 'Pilih menu. Untuk memulai, buka Peta Petualangan.' : n === 6 ? 'Hebat! Semua pos selesai. Cek hasilmu di Program Penilaian.' : 'Kamu sudah menyelesaikan ' + n + ' dari 6 pos. Ayo lanjutkan!';
     return { html: `<div class="wrap"><div class="hub">

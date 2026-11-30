@@ -16,42 +16,84 @@
   };
 
   /* ---------- menu game — grid ikon kompak, semua terlihat tanpa scroll ---------- */
+  /* ---------- Menu Game dan Tantangan ---------- */
+  const GX_CSS = `
+  .gx-page{max-width:1040px!important;overflow-y:auto;overflow-x:hidden;min-height:0;padding-bottom:20px}
+  .gx-page>*{flex:none}
+  .gx-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;padding:16px 20px;border:4px solid #3b2314;border-radius:22px;background:linear-gradient(135deg,#4c1d95,#7c3aed 55%,#db2777);color:#fff;box-shadow:inset 0 0 0 3px rgba(255,255,255,.25),0 6px 0 #3b2314}
+  .gx-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 20%,rgba(255,255,255,.25),transparent 38%),radial-gradient(circle at 92% 90%,rgba(250,204,21,.35),transparent 40%);pointer-events:none}
+  .gx-hero>*{position:relative}
+  .gx-hico{flex:0 0 auto;width:68px;height:68px;display:grid;place-items:center;font-size:40px;border-radius:20px;background:#fffaf0;border:3px solid #3b2314;box-shadow:0 4px 0 #3b2314;animation:gxFloat 3s ease-in-out infinite}
+  .gx-hero h2{margin:0;font-family:var(--display,inherit);font-size:clamp(1.25rem,3.6vw,2rem);line-height:1.1;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .gx-hero p{margin:5px 0 0;font-weight:700;font-size:clamp(.8rem,1.7vw,1rem);opacity:.95}
+  .gx-stat{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .gx-stat span{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.4);border-radius:999px;padding:6px 14px;font:800 clamp(12px,1.5vw,15px) Nunito,sans-serif;white-space:nowrap}
+  .gx-sec{display:flex;align-items:center;gap:10px;margin:2px 4px 0;color:#fff;font:800 clamp(15px,2vw,19px) Nunito,sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+  .gx-sec::after{content:"";flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.55);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+  .gx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(12px,2vw,18px)}
+  .gx-card{position:relative;overflow:hidden;display:flex;align-items:center;gap:clamp(12px,2vw,18px);text-align:left;cursor:pointer;color:#fff;font-family:Nunito,sans-serif;min-height:clamp(128px,16vw,152px);padding:clamp(14px,2vw,20px);background:var(--c);border:3px solid rgba(0,0,0,.35);border-radius:22px;box-shadow:0 6px 0 rgba(0,0,0,.38),0 12px 22px rgba(0,0,0,.16);transition:transform .16s,box-shadow .16s;animation:gxPop .45s both;animation-delay:calc(var(--i,0)*.07s)}
+  .gx-card::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,0) 45%,rgba(0,0,0,.2));pointer-events:none}
+  .gx-card::after{content:"";position:absolute;right:-38px;bottom:-50px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.14);pointer-events:none}
+  .gx-card:hover{transform:translateY(-4px);box-shadow:0 10px 0 rgba(0,0,0,.38),0 18px 28px rgba(0,0,0,.2)}
+  .gx-card:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.38)}
+  .gx-card>*{position:relative;z-index:1}
+  .gx-ic{flex:0 0 auto;width:clamp(66px,9vw,90px);height:clamp(66px,9vw,90px);display:grid;place-items:center;font-size:clamp(36px,5vw,52px);line-height:1;border-radius:24px;background:rgba(255,255,255,.25);border:3px solid rgba(255,255,255,.65);box-shadow:inset 0 -5px 0 rgba(0,0,0,.15),0 4px 0 rgba(0,0,0,.22)}
+  .gx-card:hover .gx-ic{animation:gxWig .5s}
+  .gx-tx{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .gx-lab{align-self:flex-start;font-weight:800;font-size:11px;letter-spacing:.1em;background:rgba(0,0,0,.28);border-radius:999px;padding:2px 10px}
+  .gx-tx b{font-size:clamp(17px,2.2vw,23px);line-height:1.15;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .gx-d{font-size:clamp(12px,1.4vw,14px);line-height:1.35;opacity:.95}
+  .gx-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}
+  .gx-play{background:#fff;color:#3b2314;border-radius:999px;padding:4px 14px;font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.28)}
+  .gx-stars{font-size:18px;letter-spacing:2px;color:#fde047;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+  .gx-stars i{font-style:normal;color:rgba(255,255,255,.4)}
+  .gx-best{font-size:12px;font-weight:800;background:rgba(0,0,0,.3);border-radius:999px;padding:2px 9px}
+  .gx-ribbon{position:absolute;top:12px;right:-34px;z-index:2;transform:rotate(38deg);width:128px;text-align:center;background:#facc15;color:#3b2314;font:800 11px Nunito,sans-serif;letter-spacing:.12em;padding:3px 0;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .gx-by{text-align:right;color:#fff;font-size:11px;text-shadow:0 1px 2px #0008}
+  @keyframes gxPop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+  @keyframes gxFloat{50%{transform:translateY(-5px) rotate(-4deg)}}
+  @keyframes gxWig{25%{transform:rotate(-10deg) scale(1.08)}75%{transform:rotate(10deg) scale(1.08)}}
+  @media (max-width:640px){.gx-stat{display:none}.gx-hero{padding:12px}.gx-hico{width:52px;height:52px;font-size:30px}}
+  @media (prefers-reduced-motion:reduce){.gx-card,.gx-hico{animation:none!important}}`;
+
   PP.screens.games = function () {
     const ALL = [
-      { go: 'game-A', icon: '🔺', name: 'Susun Segitiga',     sub: 'Game A', color: '#16a34a' },
-      { go: 'game-B', icon: '📏', name: 'Panjang Sisi',       sub: 'Game B', color: '#0284c7' },
-      { go: 'game-C', icon: '🌉', name: 'Misi Jembatan',      sub: 'Game C', color: '#d97706' },
-      { go: 'game-D', icon: '⚡', name: 'Tantangan Akhir',    sub: 'Game D', color: '#dc2626' },
-      { mini: 'game_pesawat', icon: '✈️', name: 'Pesawat Pemburu',  sub: 'Bonus',  color: '#2563eb' },
-      { mini: 'game_tetris',  icon: '🧩', name: 'Tetris Pythagoras', sub: 'Bonus', color: '#7c3aed' }
+      { go: 'game-A', key: 'A', icon: '🔺', name: 'Susun Segitiga',    sub: 'GAME A', lv: 'Mudah',   d: 'Seret nama sisi ke segitiga siku-siku.', color: 'linear-gradient(145deg,#22c55e,#15803d)' },
+      { go: 'game-B', key: 'B', icon: '📏', name: 'Panjang Sisi',      sub: 'GAME B', lv: 'Sedang',  d: 'Hitung sisi ketiga. 10 soal bertahap.', color: 'linear-gradient(145deg,#38bdf8,#0369a1)' },
+      { go: 'game-C', key: 'C', icon: '🌉', name: 'Misi Jembatan',     sub: 'GAME C', lv: 'Sedang',  d: 'Hitung tangga, tali, dan jembatan.', color: 'linear-gradient(145deg,#fb923c,#c2410c)' },
+      { go: 'game-D', key: 'D', icon: '⚡', name: 'Tantangan Akhir',   sub: 'GAME D', lv: 'Sulit',   d: '10 soal campuran, tiga nyawa.', color: 'linear-gradient(145deg,#f87171,#b91c1c)' },
+      { mini: 'game_pesawat', icon: '✈️', name: 'Pesawat Pemburu',    sub: 'BONUS', lv: 'Seru',     d: 'Tembak jawaban yang benar di langit.', color: 'linear-gradient(145deg,#60a5fa,#1d4ed8)' },
+      { mini: 'game_tetris',  icon: '🧩', name: 'Tetris Pythagoras',  sub: 'BONUS', lv: 'Seru',     d: 'Susun balok sambil berlatih Pythagoras.', color: 'linear-gradient(145deg,#a78bfa,#6d28d9)' }
     ];
-
-    const cardHTML = ALL.map(m => `
-      <button class="gx-card" data-go="${m.go || ''}" data-mini="${m.mini || ''}" style="
-        background:${m.color};color:#fff;border:none;border-radius:14px;
-        padding:14px 8px 12px;cursor:pointer;display:flex;flex-direction:column;
-        align-items:center;gap:6px;box-shadow:0 3px 10px rgba(0,0,0,.2);
-        transition:transform .15s;width:100%;">
-        <span style="font-size:34px;line-height:1;">${m.icon}</span>
-        <b style="font-size:12px;line-height:1.3;text-align:center;">${m.name}</b>
-        <span style="font-size:10px;opacity:.8;background:rgba(0,0,0,.2);border-radius:20px;padding:2px 8px;">${m.sub}</span>
-      </button>`).join('');
-
+    const gm = () => { try { return (S && S.data && S.data.games) || {}; } catch (e) { return {}; } };
+    const stars = n => '★'.repeat(n) + '<i>' + '★'.repeat(Math.max(0, 3 - n)) + '</i>';
+    const card = (m, i) => {
+      const g = m.key ? (gm()[m.key] || null) : null, st = g ? Math.min(3, g.stars || 0) : 0;
+      return `<button class="gx-card" data-go="${m.go || ''}" data-mini="${m.mini || ''}" style="--c:${m.color};--i:${i}">
+        ${m.mini ? '<span class="gx-ribbon">BONUS</span>' : ''}
+        <span class="gx-ic" aria-hidden="true">${m.icon}</span>
+        <span class="gx-tx"><span class="gx-lab">${m.sub} · ${m.lv}</span><b>${m.name}</b><span class="gx-d">${m.d}</span>
+          <span class="gx-foot"><span class="gx-play">MAINKAN ▶</span>${m.key ? `<span class="gx-stars" title="Bintang terbaik">${stars(st)}</span>${g && g.best ? `<span class="gx-best">Skor ${g.best}</span>` : ''}` : ''}</span></span>
+      </button>`;
+    };
+    const G = gm(), keys = ['A', 'B', 'C', 'D'];
+    const totStar = keys.reduce((a, k) => a + (G[k] ? Math.min(3, G[k].stars || 0) : 0), 0), played = keys.filter(k => G[k] && G[k].plays).length;
     const inst = {
-      html: `<div class="wrap narrowish">
-        <div class="panel pad-s" style="flex:none;margin-bottom:10px;">
-          <h2 class="h-title" style="margin:0">🎮 Game dan Tantangan</h2>
-          <p class="small muted" style="margin:4px 0 0;">Ketuk kartu untuk mulai bermain.</p>
+      html: `<style>${GX_CSS}</style>
+      <div class="wrap gx-page">
+        <div class="gx-hero">
+          <span class="gx-hico" aria-hidden="true">🎮</span>
+          <div><h2>Game dan Tantangan</h2><p>Ketuk kartu untuk mulai bermain. Kumpulkan bintang sebanyak-banyaknya!</p></div>
+          <div class="gx-stat"><span>⭐ ${totStar}/12 bintang</span><span>🎯 ${played}/4 misi dimainkan</span></div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 2px;">
-          ${cardHTML}
-        </div>
-        <p style="text-align:right;color:#aaa;font-size:11px;padding:10px 0 4px;">Made by Didit Fakhrullah</p>
+        <div class="gx-sec">Misi Utama</div>
+        <div class="gx-grid">${ALL.slice(0, 4).map((m, i) => card(m, i)).join('')}</div>
+        <div class="gx-sec">Game Bonus</div>
+        <div class="gx-grid">${ALL.slice(4).map((m, i) => card(m, i + 4)).join('')}</div>
+        <p class="gx-by">Made by Didit Fakhrullah</p>
       </div>`,
       mount(root) {
         root.querySelectorAll('.gx-card').forEach(btn => {
-          btn.addEventListener('mouseenter', () => btn.style.transform = 'scale(1.04)');
-          btn.addEventListener('mouseleave', () => btn.style.transform = '');
           btn.addEventListener('click', () => {
             const go = btn.dataset.go, mini = btn.dataset.mini;
             if (go) { PP.go(go); }

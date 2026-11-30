@@ -9,17 +9,34 @@
   const done = (key, xp) => { try { S.data.explored = (S.data.explored || 0) + 1; S.data['pz_' + key] = true; S.save(); S.award('explorer'); S.addXP(xp || 15); } catch (e) {} };
   const celebrate = () => { try { PP.ui.confetti && PP.ui.confetti(); } catch (e) {} try { window.PPAudio && PPAudio.sfx && PPAudio.sfx('win'); } catch (e) {} };
 
+  /* ---------- bantu: gulir, sentuhan, dan peringatan puzzle belum selesai ---------- */
+  const holderOf = root => root.closest('.exh-body') || root.parentNode;
+  const setPending = (root, started, left) => { const h = holderOf(root); if (h && h.dataset) h.dataset.pending = (started && left > 0) ? String(left) : '0'; };
+  /* Layar sentuh/IFP: hanya potongan yang mengunci gulir; area kosong papan tetap bisa menggulir halaman. */
+  const touchGuard = svg => svg.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('.pz-piece')) e.preventDefault(); }, { passive: false });
+  const scrollDown = root => { const h = holderOf(root); if (h && h.scrollBy) h.scrollBy({ top: Math.max(120, h.clientHeight * 0.85), behavior: 'smooth' }); };
+  const warnHTML = '<div class="pz-warn" role="status" aria-live="polite" hidden></div>';
+  const showWarn = (root, html, ok) => { const w = PP.$('.pz-warn', root); if (!w) return; w.hidden = false; w.className = 'pz-warn' + (ok ? ' ok' : ''); w.innerHTML = `<span class="pz-wi">${ok ? '✅' : '⚠️'}</span><span>${html}</span>${ok ? '' : '<button type="button" data-pz="down">▼ Lihat potongan</button>'}`; };
+
   /* ---------- mesin puzzle ---------- */
   function engine(root, cfg) {
     const { vb, bg, slots, pieces, say, onDone } = cfg;
     root.innerHTML = `<div class="pz"><div class="pz-top"><div class="pz-rafi">${PP.Rafi.head()}</div><div class="pz-say" aria-live="polite"></div>
       <div class="pz-btns"><button class="btn sm nosfx" data-pz="rot">⟳ Putar</button><button class="btn sm gold nosfx" data-pz="hint">💡 Petunjuk</button><button class="btn sm nosfx" data-pz="reset">↺ Ulang</button></div></div>
+      ${warnHTML}
       <svg class="pz-svg" viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Papan puzzle"></svg>
       <div class="pz-prog"><i></i></div></div>`;
     const svg = PP.$('.pz-svg', root), sayEl = PP.$('.pz-say', root), rafi = PP.$('.rafi', root), bar = PP.$('.pz-prog i', root);
-    let st, sel = null, speakT;
+    let st, sel = null, speakT, touched = false;
+    touchGuard(svg);
+    const warnUpdate = n => {
+      const left = slots.length - n; if (n > 0) touched = true; setPending(root, touched, left);
+      if (left <= 0) showWarn(root, 'Puzzle selesai! Semua potongan sudah terpasang.', true);
+      else showWarn(root, `<b>Puzzle belum selesai.</b> Masih ${left} dari ${slots.length} potongan belum terpasang. Seret tiap potongan ke bingkai yang sesuai. Potongan ada di bagian bawah papan, gulir ke bawah jika belum terlihat.`);
+    };
     const speak = t => { sayEl.textContent = t; rafi.classList.add('talk'); clearTimeout(speakT); speakT = setTimeout(() => rafi.classList.remove('talk'), Math.min(2600, 500 + t.length * 30)); };
     function build() {
+      touched = false;
       svg.innerHTML = bg + slots.map((s, i) => `<polygon class="pz-slot" data-s="${i}" points="${pstr(s.poly)}"/>`).join('');
       st = { filled: slots.map(() => null), ps: pieces.map(p => ({ ...p, x: p.x0, y: p.y0, r: p.r0 || 0, locked: false })) };
       st.ps.forEach((p, i) => {
@@ -30,7 +47,7 @@
       progress();
     }
     function place(i) { const p = st.ps[i], g = svg.querySelector(`.pz-piece[data-i="${i}"]`); g.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${p.r * 90})`); const t = g.querySelector('text'); if (t) t.setAttribute('transform', `rotate(${-p.r * 90})`); g.classList.toggle('locked', p.locked); g.classList.toggle('sel', sel === i); }
-    function progress() { const n = st.filled.filter(x => x !== null).length; bar.style.width = (100 * n / slots.length) + '%'; return n; }
+    function progress() { const n = st.filled.filter(x => x !== null).length; bar.style.width = (100 * n / slots.length) + '%'; warnUpdate(n); return n; }
     const pt = e => { const m = svg.getScreenCTM().inverse(), q = svg.createSVGPoint(); q.x = e.clientX; q.y = e.clientY; const r = q.matrixTransform(m); return [r.x, r.y]; };
     const tol = cfg.tol;
     function trySnap(i) {
@@ -66,6 +83,7 @@
     svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
     root.addEventListener('click', e => {
       const b = e.target.closest('[data-pz]'); if (!b) return;
+      if (b.dataset.pz === 'down') { scrollDown(root); return; }
       if (b.dataset.pz === 'reset') { sel = null; build(); speak(say.start); }
       if (b.dataset.pz === 'rot') { const p = st.ps[sel]; if (p && p.rotatable && !p.locked) { p.r = (p.r + 1) % 4; place(sel); } else speak('Ketuk dulu potongan segitiga, lalu tekan Putar.'); }
       if (b.dataset.pz === 'hint') {
@@ -153,9 +171,10 @@
     root.innerHTML = `<div class="pz"><div class="pz-top"><div class="pz-rafi">${PP.Rafi.head()}</div><div class="pz-say" aria-live="polite"></div>
       <div class="pz-btns"><button class="btn sm gold nosfx" data-pz="hint">💡 Petunjuk</button><button class="btn sm nosfx" data-pz="reset">↺ Ulang</button></div></div>
       <div class="pz-steps"><span data-st="A">1. a² = ${a * a}</span><span data-st="B">2. b² = ${b * b}</span><span data-st="C">3. c² = ${r2(c * c)}</span></div>
+      ${warnHTML}
       <svg class="pz-svg" viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Papan puzzle pembuktian"></svg></div>`;
     const svg = PP.$('.pz-svg', root), sayEl = PP.$('.pz-say', root), rafi = PP.$('.rafi', root);
-    svg.innerHTML = bg; svg.__st = () => st;
+    svg.innerHTML = bg; svg.__st = () => st; touchGuard(svg);
     let st, speakT, drag = null;
     const speak = t => { sayEl.textContent = t; rafi.classList.add('talk'); clearTimeout(speakT); speakT = setTimeout(() => rafi.classList.remove('talk'), Math.min(2800, 600 + t.length * 30)); };
     const tol = 0.11 * c;
@@ -163,6 +182,11 @@
     const regionOk = reg => { const idx = reg === 'A' ? [0] : reg === 'B' ? [1, 2, 3, 4] : [0, 1, 2, 3, 4]; return idx.every(i => st.ps[i].at && st.ps[i].at.reg === reg); };
     const refresh = () => {
       ['A', 'B', 'C'].forEach(r => { const ok = regionOk(r); if (ok && !st.got[r]) st.got[r] = true; svg.querySelector(`.pz-reg[data-r="${r}"]`).classList.toggle('ok', ok); const sp = PP.$(`.pz-steps [data-st="${r}"]`, root); sp.classList.toggle('ok', !!st.got[r]); sp.classList.toggle('now', ok); });
+      const nm = { A: `1. a² = ${a * a}`, B: `2. b² = ${b * b}`, C: `3. c² = ${r2(c * c)}` };
+      const left = ['A', 'B', 'C'].filter(x => !st.got[x]), started = st.ps.some(q => q.at) || left.length < 3;
+      setPending(root, started, left.length);
+      if (!left.length) showWarn(root, 'Semua 3 langkah selesai! a² + b² = c² terbukti.', true);
+      else showWarn(root, `<b>Puzzle belum selesai.</b> Masih ${left.length} langkah lagi: ${left.map(x => nm[x]).join(', ')}. Kerjakan berurutan (1 → 2 → 3). Potongan puzzle ada di bagian bawah, gulir ke bawah.`);
     };
     const build = () => {
       svg.querySelectorAll('.pz-piece').forEach(n => n.remove());
@@ -195,6 +219,7 @@
     svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
     root.addEventListener('click', e => {
       const bt = e.target.closest('[data-pz]'); if (!bt) return;
+      if (bt.dataset.pz === 'down') { scrollDown(root); return; }
       if (bt.dataset.pz === 'reset') { build(); return; }
       let reg = !st.got.A ? 'A' : !st.got.B ? 'B' : 'C'; const el = svg.querySelector(`.pz-reg[data-r="${reg}"]`); el.classList.add('hint'); setTimeout(() => el.classList.remove('hint'), 1800);
       speak(reg === 'A' ? 'Seret kotak a² ke bingkai yang berkedip.' : reg === 'B' ? '4 puing hijau disusun menjadi persegi di bingkai yang berkedip.' : 'Pindahkan a² dan 4 puing ke bingkai c² yang berkedip. Puing mengelilingi kotak a².');
@@ -290,30 +315,39 @@
   ];
   PP.puzzle = { proof: buildProof, squares: buildSquares };
   PP.screens.eksplorasiEdu = function () {
+    let iv = null;
     return {
       html: `<div class="wrap narrowish"><div class="panel fill pad exh"><h2 class="h-title">Eksplorasi Pythagoras</h2>
         <div class="exh-tabs" role="tablist">${TABS.map((t, i) => `<button class="tab${i ? '' : ' on'}" role="tab" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
         <p class="exh-desc"></p><div class="exh-body"></div></div></div>`,
+      unmount() { clearInterval(iv); },
       mount(root) {
-        const body = PP.$('.exh-body', root), desc = PP.$('.exh-desc', root); let cur = null;
+        const body = PP.$('.exh-body', root), desc = PP.$('.exh-desc', root), exh = PP.$('.exh', root); let cur = null;
+        /* tombol "Gulir ke bawah" muncul bila isi lebih panjang dari layar (berguna di IFP/papan tulis digital) */
+        const more = document.createElement('button'); more.type = 'button'; more.className = 'exh-more'; more.hidden = true; more.textContent = '▼ Gulir ke bawah'; exh.appendChild(more);
+        const chk = () => { more.hidden = (body.scrollHeight - body.clientHeight - body.scrollTop) < 28; };
+        more.onclick = () => body.scrollBy({ top: Math.max(120, body.clientHeight * 0.85), behavior: 'smooth' });
+        body.addEventListener('scroll', chk, { passive: true }); iv = setInterval(chk, 500);
+        /* peringatan bila pindah saat puzzle sudah dimulai tetapi belum selesai */
+        const guard = go => { const n = +(body.dataset.pending || 0); if (n > 0) PP.ui.confirm(`Puzzle belum selesai (masih ${n} yang harus disusun). Jika pindah, susunanmu akan hilang. Pindah sekarang?`, 'Ya, pindah', () => { body.dataset.pending = '0'; go(); }); else go(); };
         const show = id => {
-          cur = id; PP.$$('.exh-tabs .tab', root).forEach(b => b.classList.toggle('on', b.dataset.t === id)); desc.textContent = TABS.find(t => t[0] === id)[2]; body.innerHTML = '';
+          cur = id; PP.$$('.exh-tabs .tab', root).forEach(b => b.classList.toggle('on', b.dataset.t === id)); desc.textContent = TABS.find(t => t[0] === id)[2]; body.innerHTML = ''; body.dataset.pending = '0'; body.scrollTop = 0; setTimeout(chk, 80);
           if (id === 'geser') { const s = PP.screens.eksplorasiSlider(); body.innerHTML = s.html.replace(/^<div class="wrap narrowish"><div class="panel fill pad"><h2 class="h-title">[^<]*<\/h2>\s*<p>[^<]*<\/p>/, '<div><div>'); s.mount(body); }
           else if (id === 'persegi') {
             body.innerHTML = `<div class="chips pz-pick"><button class="chip on" data-v="3,4">3 · 4 · 5</button><button class="chip" data-v="5,12">5 · 12 · 13</button></div><div class="pz-host"></div><div class="pz-note tip" hidden><span>Temuan: kotak a² dan 4 puing b² memenuhi bingkai c² dengan pas. Jadi a² + b² = c².</span></div>`;
             const host = PP.$('.pz-host', body), go = v => { const [a, b] = v.split(',').map(Number); PP.$('.pz-note', body).hidden = true; buildSquares(host, a, b); };
-            PP.$('.pz-pick', body).onclick = e => { const c = e.target.closest('.chip'); if (!c) return; PP.$$('.chip', body).forEach(x => x.classList.toggle('on', x === c)); go(c.dataset.v); }; go('3,4');
+            PP.$('.pz-pick', body).onclick = e => { const c = e.target.closest('.chip'); if (!c || c.classList.contains('on')) return; guard(() => { PP.$$('.chip', body).forEach(x => x.classList.toggle('on', x === c)); go(c.dataset.v); }); }; go('3,4');
           } else if (id === 'bukti') {
             body.innerHTML = `<div class="chips pz-pick"><button class="chip on" data-s="1">Cara 1: 4 segitiga + c²</button><button class="chip" data-s="2">Cara 2: 4 segitiga + a² + b²</button></div><div class="pz-host"></div><div class="pz-note tip" hidden><span>Kedua bingkai luasnya sama. Jadi c² = a² + b².</span></div>`;
             const host = PP.$('.pz-host', body), go = s => { PP.$('.pz-note', body).hidden = true; buildProof(host, s, 3, 4); };
-            PP.$('.pz-pick', body).onclick = e => { const c = e.target.closest('.chip'); if (!c) return; PP.$$('.chip', body).forEach(x => x.classList.toggle('on', x === c)); go(+c.dataset.s); }; go(1);
+            PP.$('.pz-pick', body).onclick = e => { const c = e.target.closest('.chip'); if (!c || c.classList.contains('on')) return; guard(() => { PP.$$('.chip', body).forEach(x => x.classList.toggle('on', x === c)); go(+c.dataset.s); }); }; go(1);
           } else if (id === 'latihan') latihan(body);
           else if (id === 'jalur') {
             body.innerHTML = `<div class="jb-card"><div class="jb-card-t"><h3>Jalur Belajar</h3><p>Rute 6 pos di peta. Di tiap pos, guru bercerita, memberi contoh, lalu kamu mengerjakan soal dengan petunjuk bertahap dan animasi penjelasan. Pos berikutnya terbuka setelah pos sebelumnya selesai.</p><button class="btn green xl" id="jbGo">Mulai Jalur Belajar</button></div></div>`;
             PP.$('#jbGo', body).onclick = () => { try { if (window.JB && JB.enabled) PP.go('jalur'); else PP.ui.toast('Jalur Belajar sedang dinonaktifkan.'); } catch (e) { PP.ui.toast('Jalur Belajar belum bisa dibuka.'); } };
           } else hipo(body);
         };
-        PP.$('.exh-tabs', root).onclick = e => { const b = e.target.closest('.tab'); if (b && b.dataset.t !== cur) show(b.dataset.t); };
+        PP.$('.exh-tabs', root).onclick = e => { const b = e.target.closest('.tab'); if (b && b.dataset.t !== cur) guard(() => show(b.dataset.t)); };
         show('geser');
       }
     };
