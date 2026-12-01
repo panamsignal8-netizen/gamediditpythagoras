@@ -15,84 +15,49 @@
     D: { name: 'Tantangan Akhir', desc: 'Soal campuran dari seluruh materi. Kamu punya tiga nyawa.', how: ['10 soal acak dari seluruh materi.', 'Setiap jawaban salah mengurangi satu nyawa. Nyawa habis, permainan berakhir.', 'Setiap jawaban benar bernilai 10.'], bgm: 'Musik: Minigame 2 (Race)' }
   };
 
-  /* ---------- menu game — grid ikon kompak, semua terlihat tanpa scroll ---------- */
-  /* ---------- Menu Game dan Tantangan ---------- */
-  const GX_CSS = `
-  .gx-page{max-width:1040px!important;overflow-y:auto;overflow-x:hidden;min-height:0;padding-bottom:20px}
-  .gx-page>*{flex:none}
-  .gx-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;padding:16px 20px;border:4px solid #3b2314;border-radius:22px;background:linear-gradient(135deg,#4c1d95,#7c3aed 55%,#db2777);color:#fff;box-shadow:inset 0 0 0 3px rgba(255,255,255,.25),0 6px 0 #3b2314}
-  .gx-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 20%,rgba(255,255,255,.25),transparent 38%),radial-gradient(circle at 92% 90%,rgba(250,204,21,.35),transparent 40%);pointer-events:none}
-  .gx-hero>*{position:relative}
-  .gx-hico{flex:0 0 auto;width:68px;height:68px;display:grid;place-items:center;font-size:40px;border-radius:20px;background:#fffaf0;border:3px solid #3b2314;box-shadow:0 4px 0 #3b2314;animation:gxFloat 3s ease-in-out infinite}
-  .gx-hero h2{margin:0;font-family:var(--display,inherit);font-size:clamp(1.25rem,3.6vw,2rem);line-height:1.1;text-shadow:0 2px 0 rgba(0,0,0,.35)}
-  .gx-hero p{margin:5px 0 0;font-weight:700;font-size:clamp(.8rem,1.7vw,1rem);opacity:.95}
-  .gx-stat{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-  .gx-stat span{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.4);border-radius:999px;padding:6px 14px;font:800 clamp(12px,1.5vw,15px) Nunito,sans-serif;white-space:nowrap}
-  .gx-sec{display:flex;align-items:center;gap:10px;margin:2px 4px 0;color:#fff;font:800 clamp(15px,2vw,19px) Nunito,sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.45)}
-  .gx-sec::after{content:"";flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.55);box-shadow:0 2px 0 rgba(0,0,0,.2)}
-  .gx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(12px,2vw,18px)}
-  .gx-card{position:relative;overflow:hidden;display:flex;align-items:center;gap:clamp(12px,2vw,18px);text-align:left;cursor:pointer;color:#fff;font-family:Nunito,sans-serif;min-height:clamp(128px,16vw,152px);padding:clamp(14px,2vw,20px);background:var(--c);border:3px solid rgba(0,0,0,.35);border-radius:22px;box-shadow:0 6px 0 rgba(0,0,0,.38),0 12px 22px rgba(0,0,0,.16);transition:transform .16s,box-shadow .16s;animation:gxPop .45s both;animation-delay:calc(var(--i,0)*.07s)}
-  .gx-card::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,0) 45%,rgba(0,0,0,.2));pointer-events:none}
-  .gx-card::after{content:"";position:absolute;right:-38px;bottom:-50px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.14);pointer-events:none}
-  .gx-card:hover{transform:translateY(-4px);box-shadow:0 10px 0 rgba(0,0,0,.38),0 18px 28px rgba(0,0,0,.2)}
-  .gx-card:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.38)}
-  .gx-card>*{position:relative;z-index:1}
-  .gx-ic{flex:0 0 auto;width:clamp(66px,9vw,90px);height:clamp(66px,9vw,90px);display:grid;place-items:center;font-size:clamp(36px,5vw,52px);line-height:1;border-radius:24px;background:rgba(255,255,255,.25);border:3px solid rgba(255,255,255,.65);box-shadow:inset 0 -5px 0 rgba(0,0,0,.15),0 4px 0 rgba(0,0,0,.22)}
-  .gx-card:hover .gx-ic{animation:gxWig .5s}
-  .gx-tx{display:flex;flex-direction:column;gap:5px;min-width:0}
-  .gx-lab{align-self:flex-start;font-weight:800;font-size:11px;letter-spacing:.1em;background:rgba(0,0,0,.28);border-radius:999px;padding:2px 10px}
-  .gx-tx b{font-size:clamp(17px,2.2vw,23px);line-height:1.15;text-shadow:0 2px 0 rgba(0,0,0,.3)}
-  .gx-d{font-size:clamp(12px,1.4vw,14px);line-height:1.35;opacity:.95}
-  .gx-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}
-  .gx-play{background:#fff;color:#3b2314;border-radius:999px;padding:4px 14px;font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.28)}
-  .gx-stars{font-size:18px;letter-spacing:2px;color:#fde047;text-shadow:0 1px 0 rgba(0,0,0,.5)}
-  .gx-stars i{font-style:normal;color:rgba(255,255,255,.4)}
-  .gx-best{font-size:12px;font-weight:800;background:rgba(0,0,0,.3);border-radius:999px;padding:2px 9px}
-  .gx-ribbon{position:absolute;top:12px;right:-34px;z-index:2;transform:rotate(38deg);width:128px;text-align:center;background:#facc15;color:#3b2314;font:800 11px Nunito,sans-serif;letter-spacing:.12em;padding:3px 0;box-shadow:0 2px 0 rgba(0,0,0,.3)}
-  .gx-by{text-align:right;color:#fff;font-size:11px;text-shadow:0 1px 2px #0008}
-  @keyframes gxPop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
-  @keyframes gxFloat{50%{transform:translateY(-5px) rotate(-4deg)}}
-  @keyframes gxWig{25%{transform:rotate(-10deg) scale(1.08)}75%{transform:rotate(10deg) scale(1.08)}}
-  @media (max-width:640px){.gx-stat{display:none}.gx-hero{padding:12px}.gx-hico{width:52px;height:52px;font-size:30px}}
-  @media (prefers-reduced-motion:reduce){.gx-card,.gx-hico{animation:none!important}}`;
-
+  /* ---------- menu game — kartu besar, ramah layar sentuh (IFP) ---------- */
   PP.screens.games = function () {
     const ALL = [
-      { go: 'game-A', key: 'A', icon: '🔺', name: 'Susun Segitiga',    sub: 'GAME A', lv: 'Mudah',   d: 'Seret nama sisi ke segitiga siku-siku.', color: 'linear-gradient(145deg,#22c55e,#15803d)' },
-      { go: 'game-B', key: 'B', icon: '📏', name: 'Panjang Sisi',      sub: 'GAME B', lv: 'Sedang',  d: 'Hitung sisi ketiga. 10 soal bertahap.', color: 'linear-gradient(145deg,#38bdf8,#0369a1)' },
-      { go: 'game-C', key: 'C', icon: '🌉', name: 'Misi Jembatan',     sub: 'GAME C', lv: 'Sedang',  d: 'Hitung tangga, tali, dan jembatan.', color: 'linear-gradient(145deg,#fb923c,#c2410c)' },
-      { go: 'game-D', key: 'D', icon: '⚡', name: 'Tantangan Akhir',   sub: 'GAME D', lv: 'Sulit',   d: '10 soal campuran, tiga nyawa.', color: 'linear-gradient(145deg,#f87171,#b91c1c)' },
-      { mini: 'game_pesawat', icon: '✈️', name: 'Pesawat Pemburu',    sub: 'BONUS', lv: 'Seru',     d: 'Tembak jawaban yang benar di langit.', color: 'linear-gradient(145deg,#60a5fa,#1d4ed8)' },
-      { mini: 'game_tetris',  icon: '🧩', name: 'Tetris Pythagoras',  sub: 'BONUS', lv: 'Seru',     d: 'Susun balok sambil berlatih Pythagoras.', color: 'linear-gradient(145deg,#a78bfa,#6d28d9)' }
+      { go: 'game-A', k: 'A', icon: '🔺', name: 'Susun Segitiga',    sub: 'Game A', c1: '#22c55e', c2: '#15803d', d: 'Seret nama sisi ke segitiga siku-siku.' },
+      { go: 'game-B', k: 'B', icon: '📏', name: 'Panjang Sisi',      sub: 'Game B', c1: '#38bdf8', c2: '#0369a1', d: 'Hitung sisi yang belum diketahui.' },
+      { go: 'game-C', k: 'C', icon: '🌉', name: 'Misi Jembatan',     sub: 'Game C', c1: '#fbbf24', c2: '#c2410c', d: 'Bangun jembatan dengan Pythagoras.' },
+      { go: 'game-D', k: 'D', icon: '⚡', name: 'Tantangan Akhir',   sub: 'Game D', c1: '#f87171', c2: '#b91c1c', d: '10 soal campuran, tiga nyawa.' },
+      { mini: 'game_pesawat', m: 'pesawat', icon: '✈️', name: 'Pesawat Pemburu',   sub: 'Bonus', c1: '#60a5fa', c2: '#1d4ed8', d: 'Tembak jawaban yang benar!' },
+      { mini: 'game_tetris',  m: 'tetris',  icon: '🧩', name: 'Tetris Pythagoras', sub: 'Bonus', c1: '#a78bfa', c2: '#6d28d9', d: 'Susun balok, cocokkan tripel.' }
     ];
-    const gm = () => { try { return (S && S.data && S.data.games) || {}; } catch (e) { return {}; } };
-    const stars = n => '★'.repeat(n) + '<i>' + '★'.repeat(Math.max(0, 3 - n)) + '</i>';
-    const card = (m, i) => {
-      const g = m.key ? (gm()[m.key] || null) : null, st = g ? Math.min(3, g.stars || 0) : 0;
-      return `<button class="gx-card" data-go="${m.go || ''}" data-mini="${m.mini || ''}" style="--c:${m.color};--i:${i}">
-        ${m.mini ? '<span class="gx-ribbon">BONUS</span>' : ''}
-        <span class="gx-ic" aria-hidden="true">${m.icon}</span>
-        <span class="gx-tx"><span class="gx-lab">${m.sub} · ${m.lv}</span><b>${m.name}</b><span class="gx-d">${m.d}</span>
-          <span class="gx-foot"><span class="gx-play">MAINKAN ▶</span>${m.key ? `<span class="gx-stars" title="Bintang terbaik">${stars(st)}</span>${g && g.best ? `<span class="gx-best">Skor ${g.best}</span>` : ''}` : ''}</span></span>
-      </button>`;
+    const gd = (S.data && S.data.games) || {}, md = (S.data && S.data.miniGames) || {};
+    const info = m => {
+      if (m.k) { const g = gd[m.k]; return g ? { best: g.best, stars: g.stars || 0, plays: g.plays || 0 } : null; }
+      const g = md[m.m]; return g && g.plays ? { best: g.best, stars: 0, plays: g.plays } : null;
     };
-    const G = gm(), keys = ['A', 'B', 'C', 'D'];
-    const totStar = keys.reduce((a, k) => a + (G[k] ? Math.min(3, G[k].stars || 0) : 0), 0), played = keys.filter(k => G[k] && G[k].plays).length;
+    const played = ALL.filter(m => info(m)).length;
+    const totalStars = ['A', 'B', 'C', 'D'].reduce((n, k) => n + ((gd[k] && gd[k].stars) || 0), 0);
+    const stars = n => '★★★'.split('').map((c, i) => `<i class="${i < n ? 'on' : ''}">★</i>`).join('');
+
+    const cardHTML = ALL.map((m, i) => {
+      const f = info(m);
+      return `<button type="button" class="gx-card" data-go="${m.go || ''}" data-mini="${m.mini || ''}" style="--c1:${m.c1};--c2:${m.c2};--i:${i}" aria-label="${m.name}. ${f ? 'Skor terbaik ' + f.best : 'Belum dimainkan'}. Ketuk untuk bermain.">
+        <span class="gx-tag ${m.k ? '' : 'bonus'}">${m.k ? m.sub : '🎁 Bonus'}</span>
+        <span class="gx-ic"><span class="gx-glow"></span><span class="gx-emo">${m.icon}</span></span>
+        <b class="gx-nm">${m.name}</b>
+        <span class="gx-ds">${m.d}</span>
+        <span class="gx-ft">${f ? `<span class="gx-sc">🏆 ${f.best}</span>${m.k ? `<span class="gx-st" aria-hidden="true">${stars(f.stars)}</span>` : `<span class="gx-sc">×${f.plays}</span>`}` : '<span class="gx-new">✨ Belum dicoba</span>'}</span>
+        <span class="gx-go">MAIN <i>▶</i></span>
+      </button>`;
+    }).join('');
+
     const inst = {
-      html: `<style>${GX_CSS}</style>
-      <div class="wrap gx-page">
+      html: `<div class="wrap gx-wrap">
         <div class="gx-hero">
-          <span class="gx-hico" aria-hidden="true">🎮</span>
-          <div><h2>Game dan Tantangan</h2><p>Ketuk kartu untuk mulai bermain. Kumpulkan bintang sebanyak-banyaknya!</p></div>
-          <div class="gx-stat"><span>⭐ ${totStar}/12 bintang</span><span>🎯 ${played}/4 misi dimainkan</span></div>
+          <span class="gx-hero-ic">🎮</span>
+          <div class="gx-hero-tx"><h2>Game dan Tantangan</h2><p>Ketuk kartu untuk mulai bermain. Kumpulkan bintang di setiap game!</p></div>
+          <div class="gx-hero-st"><span class="gx-chip">🎯 ${played}/${ALL.length} dicoba</span><span class="gx-chip">⭐ ${totalStars}/12 bintang</span></div>
         </div>
-        <div class="gx-sec">Misi Utama</div>
-        <div class="gx-grid">${ALL.slice(0, 4).map((m, i) => card(m, i)).join('')}</div>
-        <div class="gx-sec">Game Bonus</div>
-        <div class="gx-grid">${ALL.slice(4).map((m, i) => card(m, i + 4)).join('')}</div>
+        <div class="gx-grid">${cardHTML}</div>
         <p class="gx-by">Made by Didit Fakhrullah</p>
       </div>`,
       mount(root) {
+        const sc = root.querySelector('.gx-wrap'); if (sc && PP.scrollAssist) PP.scrollAssist(sc);
         root.querySelectorAll('.gx-card').forEach(btn => {
           btn.addEventListener('click', () => {
             const go = btn.dataset.go, mini = btn.dataset.mini;
